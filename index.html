@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Share Flex Message Ready</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #eef2ff;
+        }
+        .msg {
+            display: none;
+            padding: 20px 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            font-size: 18px;
+            text-align: center;
+            color: #333;
+        }
+        #errorMsg { 
+            color: #d9534f;
+            word-break: break-word;
+            max-width: 80vw;
+        }
+    </style>
+</head>
+<body>
+    <div class="msg" id="loadingMsg">⏳ กำลังเริ่มต้น LIFF และเตรียมการแชร์...</div>
+    <div class="msg" id="successMsg">✅ แชร์ให้เพื่อน ๆ สำเร็จแล้ว</div>
+    <div class="msg" id="errorMsg">❌ เกิดข้อผิดพลาดในการแชร์</div> 
+
+    <script>
+        // โครงสร้าง Flex Message ที่แก้ไขให้สมบูรณ์
+        const flexMessage = {
+            type: "flex",
+            altText: "📚 แนะนำหนังสือน่าอ่าน โดย นตท.ชั้นปีที่ 2",
+            contents: {
+                type: "carousel",
+                contents: [
+                    {
+                        "type": "bubble",
+                        "size": "medium",
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "contents": [
+                                {
+                                    "type": "image",
+                                    "url": "https://img5.pic.in.th/file/secure-sv1/Your-paragraph-text-412feedb3e60c1448.png",
+                                    "size": "full",
+                                    "aspectMode": "cover",
+                                    "aspectRatio": "2.3:3"
+                                },
+                                {
+                                    "type": "box",
+                                    "layout": "vertical",
+                                    "contents": [
+                                        {
+                                            "type": "button",
+                                            "action": {
+                                                "type": "uri",
+                                                "label": "ดูรายละเอียด",
+                                                "uri": "https://liff.line.me/2008837736-RB23aZEA"
+                                            },
+                                            "style": "primary",
+                                            "color": "#4A148C"
+                                        }
+                                    ],
+                                    "position": "absolute",
+                                    "offsetBottom": "10px",
+                                    "offsetStart": "10px",
+                                    "offsetEnd": "10px"
+                                }
+                            ],
+                            "paddingAll": "0px"
+                        }
+                    },
+                    {
+                        "type": "bubble",
+                        "size": "medium",
+                        "hero": {
+                            "type": "image",
+                            "url": "https://img5.pic.in.th/file/secure-sv1/134b6f98c3bd33e47.png",
+                            "size": "full",
+                            "aspectMode": "cover",
+                            "aspectRatio": "2.9:3",
+                            "action": {
+                                "type": "uri",
+                                "uri": "https://www.canva.com/design/DAGu7i5Ebqc/Y6erW-CBoW60I-7heaFntg/watch?utm_content=DAGu7i5Ebqc&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=ha767751f98"
+                            }
+                        },
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "backgroundColor": "#9370DB",
+                            "contents": [
+                                {
+                                    "type": "text",
+                                    "text": "เลิกเป็นคนดี",
+                                    "weight": "bold",
+                                    "size": "md",
+                                    "color": "#FFFFFF",
+                                    "wrap": true
+                                },
+                                {
+                                    "type": "text",
+                                    "text": "แนะนำโดย : นตท.ศุภชัย ท้าวมะลิ",
+                                    "size": "sm",
+                                    "color": "#F0E6FF",
+                                    "wrap": true
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "type": "bubble",
+                        "size": "medium",
+                        "hero": {
+                            "type": "image",
+                            "url": "https://img2.pic.in.th/pic/256d1b65bba685b32.png",
+                            "size": "full",
+                            "aspectMode": "cover",
+                            "aspectRatio": "2.9:3",
+                            "action": {
+                                "type": "uri",
+                                "uri": "https://www.youtube.com/shorts/gZwJoBoqFiw"
+                            }
+                        },
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "backgroundColor": "#9370DB",
+                            "contents": [
+                                {
+                                    "type": "text",
+                                    "text": "เทคนิควิเคราะห์หุ้น",
+                                    "weight": "bold",
+                                    "size": "md",
+                                    "color": "#FFFFFF",
+                                    "wrap": true
+                                },
+                                {
+                                    "type": "text",
+                                    "text": "แนะนำโดย : นตท.ศุกลภัทร พิมที",
+                                    "size": "sm",
+                                    "color": "#F0E6FF",
+                                    "wrap": true
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        };
+
+        function displayMessage(id) {
+            document.querySelectorAll('.msg').forEach(el => el.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        async function main() {
+            displayMessage('loadingMsg');
+            
+            try {
+                // เปลี่ยนเป็น LIFF ID ของคุณ (ตรวจสอบให้ตรงกับใน LINE Developers)
+                await liff.init({ liffId: "2007236505-Lbr300GA" });  
+
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                    return;
+                }
+                
+                if (!liff.isApiAvailable("shareTargetPicker")) {
+                    throw new Error("โปรดเปิดในแอป LINE เพื่อใช้งานการแชร์");
+                }
+
+                document.getElementById("loadingMsg").style.display = "none";
+
+                // ส่ง Flex Message
+                const result = await liff.shareTargetPicker([flexMessage]);
+                
+                if (result) {
+                    displayMessage('successMsg');
+                    setTimeout(() => liff.closeWindow(), 2000);
+                } else {
+                    liff.closeWindow();
+                }
+
+            } catch (err) {
+                console.error("Share Error:", err);
+                const errorMsgElement = document.getElementById('errorMsg');
+                errorMsgElement.innerHTML = `❌ เกิดข้อผิดพลาด: <br> ${err.message || 'ไม่ทราบสาเหตุ'}`;
+                displayMessage('errorMsg'); 
+                setTimeout(() => liff.closeWindow(), 5000); 
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
